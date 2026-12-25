@@ -2,7 +2,6 @@ build-essential
 libcairo2-dev
 libfreetype6-dev
 libfribidi-dev
-libghc-zlib-dev
 libharfbuzz-dev
 libjpeg-dev
 liblcms2-dev
