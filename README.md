@@ -16,7 +16,7 @@ As an example, assuming you have a local Odoo fork in `./src` and your project a
 #### Dockerfile
 
 ```Docker
-FROM ghcr.io/odoo-it/docker-odoo:17.0.4.0.0 AS base
+FROM ghcr.io/odoo-it/docker-odoo:17.0.3.6.1 AS base
 
 # Install project requirements
 RUN --mount=type=bind,src=requirements.txt,dst=$RESOURCES/requirements.txt \
@@ -85,6 +85,39 @@ volumes:
 | `<odoo>.<release>` | Targets a specific release for an Odoo version | `17.0.3.0.0` |
 | `<odoo>-latest` | Targets the latest unreleased/unstable version for this Odoo version | `17.0-latest` |
 | `<odoo>-<sha>` | Targets a specific commit for this Odoo version | `17.0-a1bsz6` |
+
+### Pinning a version and keeping it up to date
+
+In a project, pin a specific release in production: `<odoo>.<release>` tags are
+immutable, so a rebuild always gets the same base image. `<odoo>` moves with every
+release, and `<odoo>-latest` is built from `master` and rebuilt every week, so both can
+change under you without notice.
+
+```Docker
+FROM ghcr.io/odoo-it/docker-odoo:17.0.3.6.1
+```
+
+To get new releases, let [Dependabot](https://docs.github.com/en/code-security/dependabot)
+bump the tag. The major of the tag is the Odoo version (`17` in `17.0.3.6.1`), so
+ignoring major updates makes Dependabot propose new releases of the image without
+jumping to another Odoo version:
+
+```yaml
+# .github/dependabot.yml
+version: 2
+updates:
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      # Matches ghcr.io/odoo-it/docker-odoo
+      - dependency-name: "*odoo-it/docker-odoo"
+        update-types: ["version-update:semver-major"]
+```
+
+Projects generated with [docker-odoo-template](https://github.com/odoo-it/docker-odoo-template)
+already come configured this way.
 
 ### Directory structure
 
